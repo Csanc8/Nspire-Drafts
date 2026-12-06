@@ -1,54 +1,171 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NSPIRE Field Inspections</title>
-<style>
-:root{--bg:#f6f5f1;--sf:#fff;--tx:#1d2420;--mu:#66706a;--ac:#1f6f5c;--bd:#dcdad3;--wa:#b5651d;--er:#a63a32}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-header{position:sticky;top:0;background:var(--sf);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:2}
-h1{font-size:17px;margin:0;flex:1}.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:#e7efe9;color:var(--ac)}.pill.off{background:#f6e7da;color:var(--wa)}
-main{max-width:860px;margin:auto;padding:16px}section{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:16px}
-h2{font-size:15px;margin:0 0 12px}label{display:block;font-size:13px;color:var(--mu);margin-bottom:8px}
-input,select,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:6px;background:#fff;color:var(--tx)}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-button{font:inherit;padding:9px 14px;border-radius:6px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer}button.s{background:#fff;color:var(--ac)}
-.item{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;border-top:1px solid var(--bd)}.item:first-child{border:0}
-.sev{display:flex;gap:4px}.sev button{padding:5px 8px;font-size:12px;background:#fff;color:var(--tx);border-color:var(--bd)}.sev button.on{background:var(--tx);color:#fff}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px;border-top:1px solid var(--bd)}.st{font-size:12px;font-weight:600}.st.p{color:var(--wa)}.st.y{color:var(--ac)}
-.bar{display:flex;gap:8px;flex-wrap:wrap}small{color:var(--mu)}
-</style></head><body>
-<header><h1>NSPIRE Field Inspections</h1><span id="net" class="pill">Online</span><span id="q" class="pill">0 pending</span><button id="sync">Sync now</button></header>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6f5c">
+  <title>NSPIRE Field Inspections</title>
+  <style>
+    :root{--bg:#f6f5f1;--surface:#fff;--text:#1d2420;--muted:#66706a;--accent:#1f6f5c;--border:#dcdad3;--warning:#b5651d;--danger:#a63a32}
+    *{box-sizing:border-box}
+    body{margin:0;font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+    header{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    h1{font-size:17px;margin:0;flex:1}h2{font-size:15px;margin:0 0 12px}
+    main{max-width:860px;margin:auto;padding:16px}section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+    input,textarea{width:100%;font:inherit;padding:9px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text)}
+    textarea{resize:vertical}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+    button{font:inherit;padding:9px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+    button.secondary{background:#fff;color:var(--accent)}button.danger{border-color:var(--danger);color:var(--danger);background:#fff}
+    .pill{font-size:13px;padding:4px 10px;border-radius:99px;background:#e7efe9;color:var(--accent)}.pill.off{background:#f6e7da;color:var(--warning)}
+    .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}.item:first-child{border:0}
+    .sev{display:flex;gap:4px}.sev button{padding:5px 8px;font-size:12px;background:#fff;color:var(--text);border-color:var(--border)}.sev button.on{background:var(--text);color:#fff}
+    table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px;border-top:1px solid var(--border)}th{color:var(--muted);font-size:12px}.status{font-size:12px;font-weight:700}.status.pending{color:var(--warning)}.status.synced{color:var(--accent)}
+    .bar{display:flex;gap:8px;flex-wrap:wrap}small{color:var(--muted)}
+    @media(max-width:600px){main{padding:10px}section{padding:12px}.item{grid-template-columns:1fr}.sev{overflow-x:auto}.sev button{flex:1}td,th{padding:7px 4px}.hide-mobile{display:none}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>NSPIRE Field Inspections</h1>
+  <span id="net" class="pill">Online</span>
+  <span id="pending" class="pill">0 pending</span>
+  <button id="sync">Sync now</button>
+</header>
 <main>
-<section><h2>Sync settings</h2><div class="row"><label>Sync endpoint URL (POST JSON)<input id="ep" placeholder="https://your-server/api/inspections"></label><label>Inspector<input id="insp"></label></div><small>Inspections are saved on this device first (IndexedDB). Pending records upload automatically when the connection returns. Without an endpoint, use Export to hand off a JSON file.</small></section>
-<section><h2>New inspection</h2><div class="row"><label>Property<input id="prop"></label><label>Unit<input id="unit"></label><label>Date<input id="date" type="date"></label></div>
-<div id="items"></div><label>Notes<textarea id="notes" rows="2"></textarea></label><div class="bar"><button id="save">Save inspection</button><button class="s" id="clr">Clear</button></div></section>
-<section><h2>Saved inspections</h2><table><thead><tr><th>Property / unit</th><th>Date</th><th>Deficiencies</th><th>Status</th></tr></thead><tbody id="list"></tbody></table><div class="bar" style="margin-top:12px"><button class="s" id="exp">Export JSON</button></div></section>
+  <section>
+    <h2>Sync settings</h2>
+    <div class="row">
+      <label>Sync endpoint URL (POST JSON)<input id="endpoint" type="url" placeholder="https://your-server/api/inspections"></label>
+      <label>Inspector<input id="inspector" autocomplete="name"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>New inspection</h2>
+    <div class="row">
+      <label>Property<input id="property" autocomplete="organization"></label>
+      <label>Unit<input id="unit"></label>
+      <label>Date<input id="date" type="date"></label>
+    </div>
+    <div id="items"></div>
+    <label>Notes<textarea id="notes" rows="3"></textarea></label>
+    <div class="bar">
+      <button id="save">Save inspection</button>
+      <button id="clear" class="secondary">Clear</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Saved inspections</h2>
+    <table>
+      <thead><tr><th>Property / unit</th><th>Date</th><th>Deficiencies</th><th>Status</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+    <div class="bar" style="margin-top:12px">
+      <button id="export" class="secondary">Export JSON</button>
+      <button id="clear-synced" class="danger">Clear synced records</button>
+    </div>
+  </section>
 </main>
+
 <script>
-const ITEMS=['Smoke alarm missing/inoperable','Carbon monoxide alarm missing/inoperable','Electrical outlet/switch damaged','GFCI inoperable','Water heater TPR valve/discharge','HVAC inoperable','Egress blocked','Door (entry) damaged/won\'t lock','Window inoperable/damaged','Leak / water intrusion','Mold-like substance','Infestation','Handrail missing/damaged','Trip hazard','Sink/toilet/tub inoperable'];
-const SEV=['None','Low','Mod','Severe','LT'];let sel={};
+const ITEMS=['Smoke alarm missing/inoperable','Carbon monoxide alarm missing/inoperable','Electrical outlet/switch damaged','GFCI inoperable','Water heater TPR valve/discharge','HVAC inoperable','Egress window or door blocked','Trip hazard or damaged handrail','Wall, ceiling, or floor damage','Unsanitary condition','Broken or missing window','Infestation evidence','Hot water or heating absent','Water leak or moisture','Life-threatening (LT) condition'];
+const SEVERITIES=['None','Low','Mod','Severe','LT'];
 const $=id=>document.getElementById(id);
-$('items').innerHTML=ITEMS.map((t,i)=>`<div class="item"><span>${t}</span><div class="sev">${SEV.map((s,j)=>`<button data-i="${i}" data-j="${j}" class="${j?'':'on'}">${s}</button>`).join('')}</div></div>`).join('');
-$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel[b.dataset.i]=+b.dataset.j;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};
-let db;const open=new Promise(r=>{const q=indexedDB.open('nspire',1);q.onupgradeneeded=()=>q.result.createObjectStore('insp',{keyPath:'id'});q.onsuccess=()=>{db=q.result;r()}});
-const tx=(m)=>db.transaction('insp',m).objectStore('insp');
-const all=()=>new Promise(r=>{const q=tx('readonly').getAll();q.onsuccess=()=>r(q.result)});
-const put=o=>new Promise(r=>{tx('readwrite').put(o).onsuccess=r});
-['ep','insp'].forEach(k=>{$(k).value=localStorage.getItem(k)||'';$(k).onchange=()=>localStorage.setItem(k,$(k).value)});
+let selections={};
+
+$('items').innerHTML=ITEMS.map((text,index)=>`<div class="item"><span>${esc(text)}</span><div class="sev">${SEVERITIES.map((severity,level)=>`<button type="button" data-index="${index}" data-level="${level}" class="${level===0?'on':''}" aria-label="${severity} - ${esc(text)}">${severity}</button>`).join('')}</div></div>`).join('');
+
+$('items').addEventListener('click',event=>{
+  const button=event.target.closest('button');if(!button)return;
+  const index=button.dataset.index;selections[index]=Number(button.dataset.level);
+  button.parentElement.querySelectorAll('button').forEach(item=>item.classList.toggle('on',item===button));
+});
+
+let db;
+const dbReady=new Promise(resolve=>{
+  const request=indexedDB.open('nspire',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('inspections',{keyPath:'id'});
+  request.onsuccess=()=>{db=request.result;resolve()};
+  request.onerror=()=>resolve();
+});
+
+const store=(mode)=>db.transaction('inspections',mode).objectStore('inspections');
+const getAll=()=>new Promise(resolve=>{const request=store('readonly').getAll();request.onsuccess=()=>resolve(request.result||[])});
+const put=record=>new Promise(resolve=>{const request=store('readwrite').put(record);request.onsuccess=()=>resolve();});
+const remove=record=>new Promise(resolve=>{const request=store('readwrite').delete(record.id);request.onsuccess=()=>resolve();});
+
+['endpoint','inspector','property','unit'].forEach(id=>{
+  $(id).value=localStorage.getItem(id)||'';
+  $(id).addEventListener('change',()=>localStorage.setItem(id,$(id).value));
+});
 $('date').valueAsDate=new Date();
-async function render(){const a=(await all()).sort((x,y)=>y.created.localeCompare(x.created));$('list').innerHTML=a.map(o=>`<tr><td>${esc(o.property)} / ${esc(o.unit)}</td><td>${o.date}</td><td>${o.findings.length}</td><td class="st ${o.synced?'y':'p'}">${o.synced?'Synced':'Pending'}</td></tr>`).join('')||'<tr><td colspan=4><small>No inspections yet.</small></td></tr>';const p=a.filter(o=>!o.synced).length;$('q').textContent=p+' pending';}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-$('save').onclick=async()=>{if(!$('prop').value||!$('unit').value){alert('Enter property and unit');return}
-const findings=Object.entries(sel).filter(([,j])=>j>0).map(([i,j])=>({item:ITEMS[i],severity:SEV[j]}));
-await put({id:crypto.randomUUID(),property:$('prop').value,unit:$('unit').value,date:$('date').value,inspector:$('insp').value,findings,notes:$('notes').value,created:new Date().toISOString(),synced:false});
-reset();render();sync();};
-function reset(){sel={};$('unit').value='';$('notes').value='';document.querySelectorAll('.sev').forEach(s=>s.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',!j)))}
-$('clr').onclick=reset;
-let busy=false;async function sync(){const ep=$('ep').value;if(busy||!navigator.onLine||!ep)return;busy=true;
-for(const o of (await all()).filter(o=>!o.synced)){try{const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});if(!r.ok)break;o.synced=true;o.syncedAt=new Date().toISOString();await put(o)}catch(e){break}}
-busy=false;render();}
-$('sync').onclick=()=>{if(!$('ep').value)alert('Add a sync endpoint URL first, or use Export JSON.');sync()};
-$('exp').onclick=async()=>{const b=new Blob([JSON.stringify(await all(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nspire-inspections.json';a.click()};
-function net(){const on=navigator.onLine;$('net').textContent=on?'Online':'Offline – saving locally';$('net').classList.toggle('off',!on);if(on)sync()}
-addEventListener('online',net);addEventListener('offline',net);
-open.then(()=>{net();render()});setInterval(sync,30000);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+
+function esc(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#039;"}[char]));}
+
+async function render(){
+  const records=(await getAll()).sort((a,b)=>b.created.localeCompare(a.created));
+  $('pending').textContent=`${records.filter(record=>!record.synced).length} pending`;
+  $('list').innerHTML=records.length?records.map(record=>`<tr><td>${esc(record.property)} / ${esc(record.unit)}</td><td>${esc(record.date)}</td><td>${record.findings.length}</td><td class="status ${record.synced?'synced':'pending'}">${record.synced?'Synced':'Pending'}</td></tr>`).join(''):'<tr><td colspan="4"><small>No saved inspections</small></td></tr>';
+}
+
+function reset(){
+  selections={};$('property').value='';$('unit').value='';$('notes').value='';$('date').valueAsDate=new Date();
+  document.querySelectorAll('.sev').forEach(group=>group.querySelectorAll('button').forEach((button,index)=>button.classList.toggle('on',index===0)));
+}
+
+$('save').addEventListener('click',async()=>{
+  if(!db){alert('Local storage is unavailable in this browser.');return}
+  if(!$('property').value.trim()||!$('unit').value.trim()){alert('Enter property and unit');return}
+  const findings=Object.entries(selections).filter(([,level])=>level>0).map(([index,level])=>({item:ITEMS[Number(index)],severity:SEVERITIES[level]}));
+  const record={id:crypto.randomUUID(),property:$('property').value.trim(),unit:$('unit').value.trim(),date:$('date').value,inspector:$('inspector').value.trim(),findings,notes:$('notes').value.trim(),created:new Date().toISOString(),synced:false,syncedAt:null};
+  await put(record);reset();await render();await sync();
+});
+$('clear').addEventListener('click',reset);
+
+let syncing=false;
+async function sync(){
+  const endpoint=$('endpoint').value.trim();
+  if(syncing||!navigator.onLine||!endpoint||!db)return;
+  syncing=true;
+  try{
+    for(const record of (await getAll()).filter(item=>!item.synced)){
+      try{
+        const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)});
+        if(!response.ok)break;
+        record.synced=true;record.syncedAt=new Date().toISOString();await put(record);
+      }catch(error){break}
+    }
+  }finally{syncing=false;await render()}
+}
+
+$('sync').addEventListener('click',()=>{
+  if(!$('endpoint').value.trim())alert('Add a sync endpoint URL first, or use Export JSON.');
+  else sync();
+});
+
+$('export').addEventListener('click',async()=>{
+  const blob=new Blob([JSON.stringify(await getAll(),null,2)],{type:'application/json'});
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`nspire-inspections-${new Date().toISOString().slice(0,10)}.json`;link.click();URL.revokeObjectURL(link.href);
+});
+
+$('clear-synced').addEventListener('click',async()=>{
+  const synced=(await getAll()).filter(record=>record.synced);
+  if(!synced.length){alert('No synced records to clear.');return}
+  if(confirm(`Delete ${synced.length} synced record${synced.length===1?'':'s'} from this device?`)){
+    for(const record of synced)await remove(record);await render();
+  }
+});
+
+function updateNetwork(){
+  const online=navigator.onLine;$('net').textContent=online?'Online':'Offline – saving locally';$('net').classList.toggle('off',!online);if(online)sync();
+}
+addEventListener('online',updateNetwork);addEventListener('offline',updateNetwork);
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+dbReady.then(()=>{updateNetwork();render()});
+setInterval(sync,30000);
+</script>
+</body>
+</html>
